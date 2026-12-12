@@ -1,69 +1,43 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import "./pokemon.css";
 
-export default function Home() {
+const API_URL = "https://pokeapi.co/api/v2/pokemon?limit=100&offset=0";
+
+async function chargerPokemons() {
+  const reponse = await fetch(API_URL, { next: { revalidate: 3600 } });
+  if (!reponse.ok) throw new Error("Erreur lors du chargement");
+  const donnees = await reponse.json();
+
+  const details = await Promise.all(
+    donnees.results.map((p) =>
+      fetch(p.url, { next: { revalidate: 3600 } }).then((r) => r.json())
+    )
+  );
+
+  return details.map((d) => ({
+    id: d.id,
+    name: d.name,
+    image: d.sprites.front_default,
+    level: d.base_experience,
+  }));
+}
+
+export default async function Home() {
+  const pokemons = await chargerPokemons();
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="App">
+      <h1>Voici la liste des 100 premiers Pokémon</h1>
+
+      <div className="pokemon-container">
+        {pokemons.map((pokemon) => (
+          <div className="pokemon-card" key={pokemon.id}>
+            <img src={pokemon.image} alt={pokemon.name} />
+            <h3>{pokemon.name}</h3>
+            <p>ID : {pokemon.id}</p>
+            <p>Niveau : {pokemon.level}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
