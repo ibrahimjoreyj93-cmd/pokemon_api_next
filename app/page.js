@@ -1,4 +1,5 @@
 import "./pokemon.css";
+import ListePokemons from "./ListePokemons";
 
 const API_URL = "https://pokeapi.co/api/v2/pokemon?limit=100&offset=0";
 
@@ -27,17 +28,7 @@ export default async function Home() {
   return (
     <div className="App">
       <h1>Voici la liste des 100 premiers Pokémon</h1>
-
-      <div className="pokemon-container">
-        {pokemons.map((pokemon) => (
-          <div className="pokemon-card" key={pokemon.id}>
-            <img src={pokemon.image} alt={pokemon.name} />
-            <h3>{pokemon.name}</h3>
-            <p>ID : {pokemon.id}</p>
-            <p>Niveau : {pokemon.level}</p>
-          </div>
-        ))}
-      </div>
+      <ListePokemons pokemons={pokemons} />
     </div>
   );
 }
